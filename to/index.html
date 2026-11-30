@@ -30,18 +30,30 @@
     <p id="sub">If the app doesn’t open, tap the button below.</p>
     <a class="btn" id="open" href="fxlens:///">Open the FxLens app</a>
     <div class="stores">
-      <a href="https://apps.apple.com/app/id6748287547">App Store</a>
-      <a href="https://play.google.com/store/apps/details?id=com.danieldon.fxlens">Google Play</a>
+      <a id="ios" href="https://apps.apple.com/app/id6748287547">App Store</a>
+      <a id="play" href="https://play.google.com/store/apps/details?id=com.danieldon.fxlens">Google Play</a>
     </div>
     <p class="hint">Don’t have FxLens yet? Get it free from your app store.</p>
   </main>
   <script>
     // /to/<screen> → the same screen in the app via its own link scheme.
-    var ROUTES = { home: "", analyze: "trade-setup", townhall: "townhall", signals: "daily", live: "live-classes" };
-    var key = (location.pathname.split("/")[2] || "home").toLowerCase();
-    var titles = { analyze: "Analyse your next chart", townhall: "Open Townhall", signals: "See today’s signals", live: "Live classes" };
+    var ROUTES = { home: "", analyze: "trade-setup", townhall: "townhall", signals: "daily", live: "live-classes", community: "community" };
+    var parts = location.pathname.split("/");
+    var key = (parts[2] || "home").toLowerCase();
+    var id = (parts[3] || "").replace(/[^A-Za-z0-9]/g, "");
+    var titles = { analyze: "Analyse your next chart", townhall: "Open Townhall", signals: "See today’s signals", live: "Live classes", community: "Open Community", signal: "See this signal on FxLens", post: "See this post on FxLens" };
     if (titles[key]) document.getElementById("title").textContent = titles[key];
-    var deep = "fxlens:///" + (ROUTES[key] !== undefined ? ROUTES[key] : "");
+    // Shared items: /to/signal/<id>, /to/post/<id> (app share links, Dec 2026).
+    var ITEM = { signal: "dailySignal?id=", post: "communityPost?postId=" };
+    var deep = "fxlens:///" + (ITEM[key] && id ? ITEM[key] + id : ROUTES[key] !== undefined ? ROUTES[key] : "");
+    // ?r=<userId>: who shared the link. Passed to Google Play as the install
+    // referrer so an install can be credited to the sharer.
+    var r = (new URLSearchParams(location.search).get("r") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 36);
+    if (r) {
+      var play = document.getElementById("play");
+      play.href += "&referrer=" + encodeURIComponent("utm_source=share&utm_content=" + r);
+      try { localStorage.setItem("fx_ref", r); } catch (e) {}
+    }
     document.getElementById("open").href = deep;
     // Try once automatically (works in Safari and Chrome; some mail apps need the tap).
     setTimeout(function () { location.href = deep; }, 300);
