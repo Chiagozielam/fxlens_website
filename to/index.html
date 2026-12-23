@@ -50,13 +50,12 @@
     // referrer so an install can be credited to the sharer.
     var r = (new URLSearchParams(location.search).get("r") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 36);
     if (r) {
-      var play = document.getElementById("play");
-      play.href += "&referrer=" + encodeURIComponent("utm_source=share&utm_content=" + r);
-      try { localStorage.setItem("fx_ref", r); } catch (e) {}
+      // (share-open.js adds the Play referrer and counts the open.)
     }
     document.getElementById("open").href = deep;
     // Try once automatically (works in Safari and Chrome; some mail apps need the tap).
     setTimeout(function () { location.href = deep; }, 300);
   </script>
+  <script src="/share-open.js" defer></script>
 </body>
 </html>
